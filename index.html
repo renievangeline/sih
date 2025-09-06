@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GreenTrack — Waste Management Demo (SIH)</title>
+  <style>
+    :root{--accent:#2f855a;--accent-2:#68d391;--bg:#f7fafc;--card:#ffffff}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; margin:0; background:var(--bg); color:#0f172a}
+    header{background:linear-gradient(90deg,var(--accent) 0%, #276749 100%); color:#fff; padding:18px 28px; display:flex; align-items:center; justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(180deg,#9ae6b4,#2f855a);display:flex;align-items:center;justify-content:center;font-weight:700;color:#064e3b}
+    nav a{color:rgba(255,255,255,0.95);text-decoration:none;margin-left:18px;font-weight:600}
+    .container{max-width:1100px;margin:28px auto;padding:0 18px}
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:center}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    h1{margin:0 0 6px;font-size:28px}
+    p.lead{margin:0 0 12px;color:#334155}
+
+    .cta{display:flex;gap:12px;margin-top:10px}
+    button.primary{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:2px solid rgba(15,23,42,0.06);padding:8px 12px;border-radius:10px;cursor:pointer}
+
+    /* right panel */
+    .quick{padding:18px}
+    .quick h3{margin:0 0 8px}
+
+    /* features grid */
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    .feature{padding:12px;border-radius:10px}
+
+    /* map placeholder */
+    .map{height:240px;border-radius:10px;background:linear-gradient(180deg,#e6fffa,#c6f6d5);display:flex;align-items:center;justify-content:center;color:#065f46;font-weight:700}
+
+    /* report form */
+    form .row{display:flex;gap:8px}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6edf4;font-size:14px}
+
+    /* reports table */
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #eef2f7;text-align:left}
+    th{font-size:13px;color:#65738a}
+
+    /* footer */
+    footer{margin-top:28px;text-align:center;color:#475569;padding:18px}
+
+    /* responsive */
+    @media (max-width:980px){.hero{grid-template-columns:1fr} .grid-3{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:640px){.grid-3{grid-template-columns:1fr} .logo{display:none} nav{display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">GT</div>
+      <div>
+        <div style="font-weight:800">GreenTrack</div>
+        <div style="font-size:12px;opacity:.85">Smart waste reporting & routing — SIH demo</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#report">Report</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <div class="card">
+        <h1>Real-life software solution for waste management</h1>
+        <p class="lead">GreenTrack helps citizens report waste, prioritizes pickups automatically, and gives municipal teams a simple dashboard to act fast — built as a lightweight demo for Smart India Hackathon (SIH).</p>
+        <div class="cta">
+          <button class="primary" onclick="showReport()">Report Waste</button>
+          <button class="ghost" onclick="toggleAdmin()">Toggle Admin View</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="feature card">
+            <strong>Citizen Reporting</strong>
+            <div style="font-size:13px;color:#475569;margin-top:6px">Quick submit form with photo, location and type.</div>
+          </div>
+          <div class="feature card">
+            <strong>Smart Prioritization</strong>
+            <div style="font-size:13px;color:#475569;margin-top:6px">Auto-prioritize full bins, toxic waste, or public-health risks.</div>
+          </div>
+          <div class="feature card">
+            <strong>Route Optimization</strong>
+            <div style="font-size:13px;color:#475569;margin-top:6px">Minimize fuel & time using clustered pickups.</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:16px">How it works</h3>
+        <ol style="color:#475569">
+          <li>Citizen submits waste report with optional photo & location.</li>
+          <li>System scores urgency (health risk, volume, location) and assigns priority.</li>
+          <li>Admin views prioritized list and schedules pickups; routing is generated from clusters.</li>
+        </ol>
+      </div>
+
+      <aside class="card quick">
+        <h3>Quick actions</h3>
+        <div style="margin-top:8px">Total reports: <strong id="totalReports">0</strong></div>
+        <div style="margin-top:8px">High priority: <strong id="highReports">0</strong></div>
+        <div style="margin-top:14px" class="map">Map placeholder — integrate Google/OSM for real demo</div>
+      </aside>
+    </section>
+
+    <section id="report" style="margin-top:20px" class="card">
+      <h2 style="margin-top:0">Report Waste</h2>
+      <form id="reportForm">
+        <div class="row">
+          <input type="text" id="name" placeholder="Your name (optional)" />
+          <select id="type"><option value="general">General Waste</option><option value="segregation">Segregation Needed</option><option value="hazard">Hazardous Waste</option><option value="bio">Bio-medical</option></select>
+        </div>
+        <div style="margin-top:8px">
+          <input id="location" placeholder="Location (address or lat,long)" />
+        </div>
+        <div style="margin-top:8px">
+          <textarea id="notes" rows="3" placeholder="Additional notes"></textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+          <input id="photo" placeholder="Photo URL (optional)" />
+          <button type="button" class="primary" onclick="submitReport()">Submit</button>
+        </div>
+      </form>
+
+      <div id="reportsList" style="margin-top:14px"></div>
+    </section>
+
+    <section id="dashboard" style="margin-top:20px" class="card">
+      <h2 style="margin-top:0">Admin Dashboard (demo)</h2>
+      <p style="color:#475569">View, prioritize, and mark reports as handled. Use <strong>Toggle Admin View</strong> to change UI behavior.</p>
+      <div id="adminControls" style="display:none">
+        <button class="primary" onclick="autoPrioritize()">Auto-Prioritize</button>
+        <button class="ghost" onclick="clearAll()">Clear All (dev)</button>
+      </div>
+
+      <div id="reportsTable"></div>
+    </section>
+
+    <section id="contact" style="margin-top:20px" class="card">
+      <h2 style="margin-top:0">Contact & Notes</h2>
+      <p style="color:#475569">This is a self-contained demo. For a full SIH submission you can add:</p>
+      <ul style="color:#475569">
+        <li>Real mapping (Leaflet / Google Maps) and geolocation</li>
+        <li>Backend (Node/Express + DB) to persist and authenticate municipal workers</li>
+        <li>Route optimization (OR-Tools / heuristics) and live vehicle tracking</li>
+        <li>Analytics dashboard with charts and KPI exports</li>
+      </ul>
+    </section>
+
+    <footer>
+      Built for SIH — GreenTrack demo • Open this file in a browser to try it.
+    </footer>
+  </main>
+
+  <script>
+    // Demo persistence & logic using localStorage
+    const KEY = 'greentrack_reports_v1';
+    let adminMode = false;
+
+    function loadReports(){
+      const raw = localStorage.getItem(KEY);
+      try{ return raw? JSON.parse(raw): [] }catch(e){return []}
+    }
+    function saveReports(r){ localStorage.setItem(KEY, JSON.stringify(r)) }
+
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7) }
+
+    function submitReport(){
+      const name = document.getElementById('name').value || 'Anonymous';
+      const type = document.getElementById('type').value;
+      const location = document.getElementById('location').value || 'Unknown';
+      const notes = document.getElementById('notes').value || '';
+      const photo = document.getElementById('photo').value || '';
+      const reports = loadReports();
+      // simple priority scoring
+      let score = 1;
+      if(type==='hazard') score += 3;
+      if(type==='bio') score += 3;
+      if(notes.toLowerCase().includes('overflow')||notes.toLowerCase().includes('full')) score += 2;
+      const r = {id:uid(), name, type, location, notes, photo, score, created: new Date().toISOString(), handled:false};
+      reports.push(r);
+      saveReports(reports);
+      render();
+      // reset tiny
+      document.getElementById('reportForm').reset();
+      alert('Report submitted — thank you!');
+    }
+
+    function render(){
+      const reports = loadReports();
+      document.getElementById('totalReports').innerText = reports.length;
+      const high = reports.filter(r=>r.score>=4 && !r.handled).length;
+      document.getElementById('highReports').innerText = high;
+
+      // list on report section
+      const list = document.getElementById('reportsList');
+      if(reports.length===0){ list.innerHTML = '<div style="color:#475569">No reports yet — be the first to report.</div>'; }
+      else{
+        list.innerHTML = reports.map(r=>`
+          <div class="card" style="margin-top:8px;padding:12px;display:flex;gap:12px;align-items:center">
+            <div style="width:70px;height:70px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:12px">${r.type}</div>
+            <div style="flex:1">
+              <div style="font-weight:700">${escapeHtml(r.name)} — <span style='font-weight:600;color:#065f46'>Priority ${r.score}</span></div>
+              <div style="font-size:13px;color:#475569">${escapeHtml(r.location)} — ${new Date(r.created).toLocaleString()}</div>
+              <div style="margin-top:6px;color:#334155">${escapeHtml(r.notes)}</div>
+            </div>
+          </div>
+        `).join('')
+      }
+
+      // admin table
+      const table = document.getElementById('reportsTable');
+      if(reports.length===0){ table.innerHTML = '<div style="color:#475569">No reports yet.</div>'; }
+      else{
+        // sort by score desc
+        const sorted = reports.slice().sort((a,b)=>b.score-a.score||new Date(a.created)-new Date(b.created));
+        table.innerHTML = `<table><thead><tr><th>Priority</th><th>Type</th><th>Location</th><th>Notes</th><th>Time</th><th>Actions</th></tr></thead><tbody>${sorted.map(r=>`
+          <tr>
+            <td>${r.score}${r.handled? ' (handled)':''}</td>
+            <td>${escapeHtml(r.type)}</td>
+            <td>${escapeHtml(r.location)}</td>
+            <td>${escapeHtml(r.notes).slice(0,80)}</td>
+            <td>${new Date(r.created).toLocaleString()}</td>
+            <td>
+              <button onclick="markHandled('${r.id}')">Mark handled</button>
+              <button onclick="deleteReport('${r.id}')">Delete</button>
+            </td>
+          </tr>
+        `).join('')}</tbody></table>`;
+      }
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>\"]/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+    function markHandled(id){
+      const r = loadReports();
+      const found = r.find(x=>x.id===id);
+      if(found){ found.handled = true; saveReports(r); render(); }
+    }
+    function deleteReport(id){
+      let r = loadReports(); r = r.filter(x=>x.id!==id); saveReports(r); render();
+    }
+
+    function autoPrioritize(){
+      // a simple demo of bumping scores by keywords
+      const r = loadReports();
+      r.forEach(rep=>{
+        if(rep.notes.toLowerCase().includes('fire')||rep.type==='hazard') rep.score = Math.max(rep.score,5);
+        if(rep.notes.toLowerCase().includes('overflow')||rep.notes.toLowerCase().includes('pest')) rep.score = Math.max(rep.score,4);
+      });
+      saveReports(r); render(); alert('Auto-prioritization complete (demo)');
+    }
+
+    function clearAll(){ if(confirm('Clear all demo reports?')){ localStorage.removeItem(KEY); render(); }}
+
+    function showReport(){ location.hash = '#report'; window.scrollTo({top:document.getElementById('report').offsetTop - 20, behavior:'smooth'}) }
+
+    function toggleAdmin(){ adminMode = !adminMode; document.getElementById('adminControls').style.display = adminMode ? 'block' : 'none'; render(); }
+
+    // init
+    render();
+  </script>
+</body>
+</html>
